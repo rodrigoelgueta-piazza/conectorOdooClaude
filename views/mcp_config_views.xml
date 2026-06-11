@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form view for MCP Config -->
+    <record id="view_mcp_config_form" model="ir.ui.view">
+        <field name="name">mcp.config.form</field>
+        <field name="model">mcp.config</field>
+        <field name="arch" type="xml">
+            <form string="MCP Server Configuration">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Server Status">
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="max_records"/>
+                        </group>
+                        <group string="Authentication">
+                            <field name="api_key" widget="CopyClipboardChar" readonly="1"/>
+                            <button name="action_regenerate_key"
+                                    string="🔄 Regenerate API Key"
+                                    type="object"
+                                    class="btn-secondary"/>
+                        </group>
+                    </group>
+                    <group string="Access Control">
+                        <field name="allowed_models"
+                               help="Comma-separated list of Odoo models accessible via run_odoo_search tool."/>
+                    </group>
+                    <group string="Connection Info">
+                        <div class="alert alert-info" role="alert">
+                            <strong>MCP Endpoint:</strong>
+                            <code> https://YOUR_ODOO_URL/mcp</code>
+                            <br/>
+                            <strong>Health Check:</strong>
+                            <code> https://YOUR_ODOO_URL/mcp/health</code>
+                            <br/>
+                            <strong>Transport:</strong> HTTP (Streamable HTTP / SSE)
+                            <br/>
+                            <strong>Auth:</strong> Bearer token (use the API Key above)
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: always opens the singleton in form view -->
+    <record id="action_mcp_config" model="ir.actions.act_window">
+        <field name="name">MCP Server</field>
+        <field name="res_model">mcp.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <!-- res_id is set dynamically by the server_action below -->
+    </record>
+
+    <!-- Server action that ensures singleton exists and redirects to it -->
+    <record id="action_mcp_config_open" model="ir.actions.server">
+        <field name="name">Open MCP Configuration</field>
+        <field name="model_id" ref="model_mcp_config"/>
+        <field name="state">code</field>
+        <field name="code">
+config = env['mcp.config'].get_config()
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'MCP Server Configuration',
+    'res_model': 'mcp.config',
+    'view_mode': 'form',
+    'res_id': config.id,
+    'target': 'current',
+    'views': [(False, 'form')],
+}
+        </field>
+    </record>
+
+    <!-- Menu under Settings > Technical -->
+    <menuitem id="menu_mcp_root"
+              name="MCP Server"
+              parent="base.menu_administration"
+              sequence="100"/>
+
+    <menuitem id="menu_mcp_config"
+              name="Configuration"
+              parent="menu_mcp_root"
+              action="action_mcp_config_open"
+              sequence="10"/>
+
+</odoo>

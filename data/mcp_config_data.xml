@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The singleton is created on demand by McpConfig.get_config(),
+         but we can pre-seed it here if desired. Left empty intentionally
+         so the API key is generated fresh on first access. -->
+</odoo>
